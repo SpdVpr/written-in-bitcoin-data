@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this data, please cite it as below and link to the page the data comes from."
 type: dataset
-title: "Written in Bitcoin: open data on data written into Bitcoin and on quantum-exposed bitcoin"
+title: "Written in Bitcoin: open data on data written into Bitcoin, quantum-exposed bitcoin and Bitcoin puzzles"
 authors:
   - name: "Written in Bitcoin"
     website: "https://writteninbitcoin.com"
@@ -9,7 +9,8 @@ abstract: >-
   Weekly tables computed on a full Bitcoin Core node: unspent bitcoin with a visible public key by output type and by
   year of creation, and the bytes written into Bitcoin blocks per year since 2009 by channel (miners' messages,
   OP_RETURN, data hidden in keys and addresses, Counterparty, Ordinals, Bitcoin Stamps, Atomicals, Runes and other
-  envelopes).
+  envelopes), and the Bitcoin puzzles and bounties whose prizes still wait on the chain, with their state on the node
+  and the transactions that set them up. Every weekly version is kept under snapshots/.
 license: CC-BY-4.0
 url: "https://writteninbitcoin.com/en/in-numbers"
 repository: "https://github.com/SpdVpr/written-in-bitcoin-data"
@@ -25,3 +26,4 @@ keywords:
   - Ordinals
   - inscriptions
   - Runes
+  - Bitcoin puzzles
