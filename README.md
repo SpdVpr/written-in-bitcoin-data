@@ -1,5 +1,7 @@
 # Written in Bitcoin: open data
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24662663.svg)](https://doi.org/10.5281/zenodo.24662663)
+
 Free, weekly-updated tables about what has been written into the Bitcoin blockchain, about bitcoin whose public key is visible on the chain ("quantum-exposed" coins), and about the Bitcoin puzzles and bounties whose prizes still wait on the chain. Every number is computed on our own Bitcoin Core node; nothing comes from other services.
 
 These are the same tables as on the data pages of [writteninbitcoin.com](https://writteninbitcoin.com):
@@ -19,7 +21,7 @@ These are the same tables as on the data pages of [writteninbitcoin.com](https:/
 
 > Source: [Written in Bitcoin](https://writteninbitcoin.com/en/quantum), data as of block 976,981 (CC BY 4.0)
 
-Ready-made chart images with embed code are at the bottom of each data page. To cite the dataset formally, use [`CITATION.cff`](CITATION.cff) (GitHub shows it under "Cite this repository").
+Ready-made chart images with embed code are at the bottom of each data page. To cite the dataset formally, use the DOI [10.5281/zenodo.24662663](https://doi.org/10.5281/zenodo.24662663) (Zenodo archives every release; this DOI always points to the latest version) or [`CITATION.cff`](CITATION.cff) (GitHub shows it under "Cite this repository").
 
 The licence covers these summary tables and the charts on the data pages. It does not cover the rest of the website's database (previews, classifications, decoded texts, the search index); see the [terms](https://writteninbitcoin.com/en/policy/terms).
 

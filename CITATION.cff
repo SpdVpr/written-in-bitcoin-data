@@ -12,6 +12,7 @@ abstract: >-
   envelopes), and the Bitcoin puzzles and bounties whose prizes still wait on the chain, with their state on the node
   and the transactions that set them up. Every weekly version is kept under snapshots/.
 license: CC-BY-4.0
+doi: "10.5281/zenodo.24662663"
 url: "https://writteninbitcoin.com/en/in-numbers"
 repository: "https://github.com/SpdVpr/written-in-bitcoin-data"
 keywords:

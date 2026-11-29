@@ -1,0 +1,38 @@
+{
+  "upload_type": "dataset",
+  "title": "Written in Bitcoin: open data on data written into Bitcoin, quantum-exposed bitcoin and Bitcoin puzzles",
+  "description": "<p>Weekly tables computed on a full Bitcoin Core node: unspent bitcoin with a visible public key by output type and by year of creation, and the bytes written into Bitcoin blocks per year since 2009 by channel (miners' messages, OP_RETURN, data hidden in keys and addresses, Counterparty, Ordinals, Bitcoin Stamps, Atomicals, Runes and other envelopes), and the Bitcoin puzzles and bounties whose prizes still wait on the chain, with their state on the node and the transactions that set them up. Every weekly version is kept under snapshots/.</p><p>Columns are documented in the README; data/manifest.json gives the block, date and SHA-256 of each file. Pages with charts: <a href=\"https://writteninbitcoin.com/en/quantum\">quantum-exposed bitcoin</a>, <a href=\"https://writteninbitcoin.com/en/block-space\">block space</a>, <a href=\"https://writteninbitcoin.com/en/puzzles\">puzzles</a>.</p>",
+  "creators": [
+    {
+      "name": "Written in Bitcoin"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": [
+    "Bitcoin",
+    "blockchain data",
+    "UTXO set",
+    "quantum computing",
+    "P2PK",
+    "Taproot",
+    "block space",
+    "OP_RETURN",
+    "Ordinals",
+    "inscriptions",
+    "Runes",
+    "Bitcoin puzzles"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://writteninbitcoin.com/en/in-numbers",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-other"
+    },
+    {
+      "identifier": "https://github.com/SpdVpr/written-in-bitcoin-data",
+      "relation": "isSupplementTo",
+      "resource_type": "dataset"
+    }
+  ]
+}
