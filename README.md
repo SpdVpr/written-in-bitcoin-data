@@ -1,6 +1,6 @@
 # Written in Bitcoin: open data
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24662663.svg)](https://doi.org/10.5281/zenodo.24662663)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24662663.svg)](https://doi.org/10.5281/zenodo.24662663) [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-dataset-yellow)](https://huggingface.co/datasets/WrittenInBitcoin/written-in-bitcoin-open-data)
 
 Free, weekly-updated tables about what has been written into the Bitcoin blockchain, about bitcoin whose public key is visible on the chain ("quantum-exposed" coins), and about the Bitcoin puzzles and bounties whose prizes still wait on the chain. Every number is computed on our own Bitcoin Core node; nothing comes from other services.
 
@@ -13,7 +13,7 @@ These are the same tables as on the data pages of [writteninbitcoin.com](https:/
 | [`data/written-by-year.csv`](data/written-by-year.csv) | Per calendar year since 2009: block bytes, bytes of written data, their share, and records and bytes per channel | [/en/block-space](https://writteninbitcoin.com/en/block-space), [/en/in-numbers](https://writteninbitcoin.com/en/in-numbers) |
 | [`data/puzzles.csv`](data/puzzles.csv) | Every Bitcoin puzzle and bounty we watch: its state on our node, the prize still waiting, and the transactions that set it up and resolved it | [/en/puzzles](https://writteninbitcoin.com/en/puzzles) |
 
-`data/manifest.json` gives the block and date each file describes. `snapshots/<file>/<date>.csv` keeps every weekly version, so the series can be compared over time. The canonical, always-current copies are at `https://writteninbitcoin.com/datasets/<file>.csv` (CORS enabled); this repository mirrors them every Monday.
+`data/manifest.json` gives the block and date each file describes. `snapshots/<file>/<date>.csv` keeps every weekly version, so the series can be compared over time. The canonical, always-current copies are at `https://writteninbitcoin.com/datasets/<file>.csv` (CORS enabled); this repository mirrors them every Monday. The same `data/` files are mirrored to Hugging Face, with a table viewer and SQL: [WrittenInBitcoin/written-in-bitcoin-open-data](https://huggingface.co/datasets/WrittenInBitcoin/written-in-bitcoin-open-data).
 
 ## Licence and credit
 
