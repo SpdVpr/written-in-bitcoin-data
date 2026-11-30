@@ -33,6 +33,11 @@
       "identifier": "https://github.com/SpdVpr/written-in-bitcoin-data",
       "relation": "isSupplementTo",
       "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://huggingface.co/datasets/WrittenInBitcoin/written-in-bitcoin-open-data",
+      "relation": "isSupplementedBy",
+      "resource_type": "dataset"
     }
   ]
 }
