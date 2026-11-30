@@ -50,3 +50,24 @@ jobs:
           git add data snapshots
           git commit -m "data: $(jq -r '[.files[] | "\(.name) as of \(.as_of_date)"] | join(", ")' data/manifest.json)"
           git push
+      # Mirror of data/ on Hugging Face (huggingface.co/datasets/WrittenInBitcoin/written-in-bitcoin-open-data).
+      # Runs only when the repository has an HF_TOKEN secret (a write token for that dataset); unchanged files are skipped.
+      - name: Mirror the data to Hugging Face
+        if: steps.due.outputs.run == 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then echo "no HF_TOKEN secret, Hugging Face mirror skipped"; exit 0; fi
+          pip install --quiet huggingface_hub
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          HfApi(token=os.environ["HF_TOKEN"]).upload_folder(
+              repo_id="WrittenInBitcoin/written-in-bitcoin-open-data",
+              repo_type="dataset",
+              folder_path="data",
+              path_in_repo="data",
+              allow_patterns=["*.csv", "manifest.json"],
+              commit_message="data: weekly update from github.com/SpdVpr/written-in-bitcoin-data",
+          )
+          PY
