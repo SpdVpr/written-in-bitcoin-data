@@ -2,9 +2,14 @@ name: Weekly data update
 
 # Every Monday: fetch the current CSV files from writteninbitcoin.com/datasets, keep a dated snapshot, commit when the data
 # changed. The quantum report is rebuilt weekly on the site, the block-space table daily.
+# GitHub sometimes drops a scheduled run (the first Monday, 30 Nov 2026, never started), so three later slots retry. A
+# scheduled run skips itself when this week's data is already committed (since Monday 00:00 UTC); a manual run always runs.
 on:
   schedule:
     - cron: '23 7 * * 1'
+    - cron: '23 15 * * 1'
+    - cron: '23 7 * * 2'
+    - cron: '23 7 * * 3'
   workflow_dispatch:
 
 permissions:
@@ -20,9 +25,24 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Skip when this week's data is already in
+        id: due
+        run: |
+          last=$(git log -1 --format=%ct -- data/manifest.json)
+          week_start=$(date -u -d "$(date -u +%F) -$(( $(date -u +%u) - 1 )) days" +%s)
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "${last:-0}" -ge "$week_start" ]; then
+            echo "data already committed this week ($(date -u -d "@$last" '+%F %H:%M') UTC), nothing to do"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Fetch the current CSV files
+        if: steps.due.outputs.run == 'true'
         run: bash scripts/update.sh
       - name: Commit when the data changed
+        if: steps.due.outputs.run == 'true'
         run: |
           if [ -z "$(git status --porcelain data snapshots)" ]; then echo "no change"; exit 0; fi
           git config user.name 'github-actions[bot]'
