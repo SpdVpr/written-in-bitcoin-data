@@ -1,0 +1,27 @@
+name: Code tests
+
+# The code that computes the quantum tables (code/, README.md "Reproduce the quantum tables"): its tests on every change, on
+# the oldest supported Node.js and the current one.
+on:
+  push:
+    paths: ['code/**', '.github/workflows/code-tests.yml']
+  pull_request:
+    paths: ['code/**', '.github/workflows/code-tests.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test code/test/*.test.mjs

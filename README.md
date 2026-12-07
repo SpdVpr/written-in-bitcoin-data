@@ -13,7 +13,7 @@ These are the same tables as on the data pages of [writteninbitcoin.com](https:/
 | [`data/written-by-year.csv`](data/written-by-year.csv) | Per calendar year since 2009: block bytes, bytes of written data, their share, and records and bytes per channel | [/en/block-space](https://writteninbitcoin.com/en/block-space), [/en/in-numbers](https://writteninbitcoin.com/en/in-numbers) |
 | [`data/puzzles.csv`](data/puzzles.csv) | Every Bitcoin puzzle and bounty we watch: its state on our node, the prize still waiting, and the transactions that set it up and resolved it | [/en/puzzles](https://writteninbitcoin.com/en/puzzles) |
 
-`data/manifest.json` gives the block and date each file describes. `snapshots/<file>/<date>.csv` keeps every weekly version, so the series can be compared over time. The canonical, always-current copies are at `https://writteninbitcoin.com/datasets/<file>.csv` (CORS enabled); this repository mirrors them every Monday. The same `data/` files are mirrored to Hugging Face, with a table viewer and SQL: [WrittenInBitcoin/written-in-bitcoin-open-data](https://huggingface.co/datasets/WrittenInBitcoin/written-in-bitcoin-open-data).
+`data/manifest.json` gives the block and date each file describes. `snapshots/<file>/<date>.csv` keeps every weekly version, so the series can be compared over time. The canonical, always-current copies are at `https://writteninbitcoin.com/datasets/<file>.csv` (CORS enabled). This repository checks them every day and stores a new version whenever the weekly quantum report is for a new block, so normally once a week. The same `data/` files are mirrored to Hugging Face, with a table viewer and SQL: [WrittenInBitcoin/written-in-bitcoin-open-data](https://huggingface.co/datasets/WrittenInBitcoin/written-in-bitcoin-open-data).
 
 ## Licence and credit
 
@@ -21,9 +21,11 @@ These are the same tables as on the data pages of [writteninbitcoin.com](https:/
 
 > Source: [Written in Bitcoin](https://writteninbitcoin.com/en/quantum), data as of block 976,981 (CC BY 4.0)
 
-Ready-made chart images with embed code are at the bottom of each data page. To cite the dataset formally, use the DOI [10.5281/zenodo.24662663](https://doi.org/10.5281/zenodo.24662663) (Zenodo archives every release; this DOI always points to the latest version) or [`CITATION.cff`](CITATION.cff) (GitHub shows it under "Cite this repository").
+Ready-made chart images with embed code are at the bottom of each data page. To cite the dataset formally, use the DOI [10.5281/zenodo.24662663](https://doi.org/10.5281/zenodo.24662663) (Zenodo archives the monthly release of this repository; this DOI always points to the latest one) or [`CITATION.cff`](CITATION.cff) (GitHub shows it under "Cite this repository").
 
-The licence covers these summary tables and the charts on the data pages. It does not cover the rest of the website's database (previews, classifications, decoded texts, the search index); see the [terms](https://writteninbitcoin.com/en/policy/terms).
+The code in [`code/`](code) is under the [MIT licence](code/LICENSE).
+
+The CC BY licence covers these summary tables and the charts on the data pages. It does not cover the rest of the website's database (previews, classifications, decoded texts, the search index); see the [terms](https://writteninbitcoin.com/en/policy/terms).
 
 ## Columns
 
@@ -152,9 +154,35 @@ The overview with every puzzle is at [writteninbitcoin.com/en/puzzles](https://w
 
 ## Method
 
-- **Quantum exposure.** Once a week our Bitcoin Core node writes a snapshot of the whole UTXO set (`dumptxoutset`). Each output is classified by its script type; amounts are exact to the satoshi at the snapshot's block. An output counts as exposed when its public key can be read before the coins move: P2PK and bare multisig write the key into the output script, and a Taproot output is itself a public key. Coins on P2PKH/P2WPKH addresses whose key is already public because the same address spent before (address reuse) are **not** counted yet, so the real amount with a visible key is higher. A visible key says nothing about who owns the coins; no addresses are published.
+- **Quantum exposure.** Once a week our Bitcoin Core node writes a snapshot of the whole UTXO set (`dumptxoutset`). Each output is classified by its script type; amounts are exact to the satoshi at the snapshot's block. An output counts as exposed when its public key can be read before the coins move: P2PK and bare multisig write the key into the output script, and a Taproot output is itself a public key. Coins on P2PKH/P2WPKH addresses whose key is already public because the same address spent before (address reuse) are **not** counted yet, so the real amount with a visible key is higher: the tables are a lower bound. A visible key says nothing about who owns the coins; no addresses are published. The code is in [`code/`](code); see below.
 - **Written data.** A full scan of every block on our own node, classified by the published rules of each protocol and kept current block by block; Ordinals envelopes are counted by the same scan, so the series is complete.
 - **Neutral by design.** Whether data belongs in Bitcoin blocks is an open debate (OP_RETURN limits, Ordinals, Runes, Bitcoin Core 30). These tables take no side: measurements and their definitions only.
+
+## Reproduce the quantum tables
+
+The code that computes `quantum-by-type.csv` and `quantum-by-year.csv` is in [`code/`](code) (MIT licence). It needs Node.js 22 or newer and no other software, and it counts and classifies exactly as the website does: a test in the website's own code checks that both produce the same files, byte for byte.
+
+1. Make a snapshot of the UTXO set with your own node (Bitcoin Core 28 or newer; the file takes several gigabytes). Note `base_height` and `base_hash` in the answer.
+
+   ```sh
+   bitcoin-cli -rpcclienttimeout=0 dumptxoutset /path/to/utxo.dat latest
+   ```
+
+2. Count the unspent outputs by script type, in groups of 1,000 blocks of creation height. The snapshot file is only read.
+
+   ```sh
+   node code/utxo-report.mjs /path/to/utxo.dat --height <base_height> --hash <base_hash> --out report.json
+   ```
+
+3. Build the two tables. The year table needs block times, which come from the same node over RPC: by default from the cookie file `~/.bitcoin/.cookie`, or with `--cookie FILE`, `--rpcuser`/`--rpcpassword`, or a headers file with `--headers` (columns `height,hash,time`).
+
+   ```sh
+   node code/quantum-tables.mjs report.json --out-dir out
+   ```
+
+4. Compare with the published version of the same block, for example `diff out/quantum-by-type.csv snapshots/quantum-by-type/<date>.csv`. A snapshot at another block gives other numbers. To check a published week exactly, Bitcoin Core can write the snapshot at that week's block (`as_of_block`) with `bitcoin-cli -rpcclienttimeout=0 -named dumptxoutset path=/path/to/utxo.dat rollback=<as_of_block>`; it rewinds the chain state temporarily and pauses the node's network activity meanwhile.
+
+The tests run with `node --test code/test/*.test.mjs` (also on every change, in the Code tests workflow).
 
 Questions and corrections: open an issue in this repository.
 

@@ -5,3 +5,4 @@
 *.md text eol=lf
 *.json text eol=lf
 *.cff text eol=lf
+*.mjs text eol=lf
