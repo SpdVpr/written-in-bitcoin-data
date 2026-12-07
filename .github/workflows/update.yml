@@ -1,15 +1,14 @@
 name: Weekly data update
 
-# Every Monday: fetch the current CSV files from writteninbitcoin.com/datasets, keep a dated snapshot, commit when the data
-# changed. The quantum report is rebuilt weekly on the site, the block-space table daily.
-# GitHub sometimes drops a scheduled run (the first Monday, 30 Nov 2026, never started), so three later slots retry. A
-# scheduled run skips itself when this week's data is already committed (since Monday 00:00 UTC); a manual run always runs.
+# Every day: check whether writteninbitcoin.com/datasets has a quantum report for a newer block than the copy here. If so,
+# fetch the current CSV files, keep a dated snapshot and commit. The site rebuilds the quantum report once a week, so this
+# normally commits once a week. Checking daily means that a late or dropped scheduled run costs a day, not a week. A manual
+# run always fetches.
+# The first data commit of each month also creates a GitHub release; Zenodo archives every release as a new version of the
+# DOI 10.5281/zenodo.24662663.
 on:
   schedule:
-    - cron: '23 7 * * 1'
-    - cron: '23 15 * * 1'
-    - cron: '23 7 * * 2'
-    - cron: '23 7 * * 3'
+    - cron: '23 7 * * *'
   workflow_dispatch:
 
 permissions:
@@ -19,6 +18,10 @@ concurrency:
   group: data-update
   cancel-in-progress: false
 
+env:
+  SITE: https://writteninbitcoin.com/datasets
+  UA: 'written-in-bitcoin-data/1.0 (+https://github.com/SpdVpr/written-in-bitcoin-data)'
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -27,21 +30,26 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Skip when this week's data is already in
+      - name: Is there a newer quantum report?
         id: due
         run: |
-          last=$(git log -1 --format=%ct -- data/manifest.json)
-          week_start=$(date -u -d "$(date -u +%F) -$(( $(date -u +%u) - 1 )) days" +%s)
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "${last:-0}" -ge "$week_start" ]; then
-            echo "data already committed this week ($(date -u -d "@$last" '+%F %H:%M') UTC), nothing to do"
-            echo "run=false" >> "$GITHUB_OUTPUT"
+          have=$(jq -r '.files[] | select(.name == "quantum-by-type.csv") | .as_of_block' data/manifest.json)
+          site=$(curl -fsS --retry 3 --retry-delay 30 -A "$UA" "$SITE/quantum-by-type.csv" | sed -n 2p | tr -d '\r' | awk -F, '{print $(NF-1)}' || true)
+          if [ "$GITHUB_EVENT_NAME" != schedule ]; then
+            echo "manual run: fetching"; run=true
+          elif ! [[ "$site" =~ ^[0-9]+$ ]]; then
+            echo "the site did not answer with a report block; trying again tomorrow"; run=false
+          elif [ "$site" -gt "${have:-0}" ]; then
+            echo "the site's report is for block $site, this repository has $have: fetching"; run=true
           else
-            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "the site's report is for block $site, the same as here: nothing to do"; run=false
           fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
       - name: Fetch the current CSV files
         if: steps.due.outputs.run == 'true'
         run: bash scripts/update.sh
       - name: Commit when the data changed
+        id: commit
         if: steps.due.outputs.run == 'true'
         run: |
           if [ -z "$(git status --porcelain data snapshots)" ]; then echo "no change"; exit 0; fi
@@ -50,6 +58,21 @@ jobs:
           git add data snapshots
           git commit -m "data: $(jq -r '[.files[] | "\(.name) as of \(.as_of_date)"] | join(", ")' data/manifest.json)"
           git push
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+      # Zenodo archives GitHub releases, not commits: one release a month keeps the DOI's newest version current.
+      - name: Monthly release for Zenodo
+        if: steps.commit.outputs.committed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          date=$(jq -r '.files[] | select(.name == "quantum-by-type.csv") | .as_of_date' data/manifest.json)
+          tag="v${date//-/.}"
+          if gh release list --limit 100 --json tagName --jq '.[].tagName' | grep -q "^v${date:0:4}\.${date:5:2}\."; then
+            echo "this month already has a release"; exit 0
+          fi
+          notes=$(jq -r '.files[] | "- \(.name): block \(.as_of_block), \(.as_of_date)"' data/manifest.json)
+          gh release create "$tag" --target "$(git rev-parse HEAD)" --title "Weekly data, $(date -u -d "$date" '+%-d %B %Y')" \
+            --notes "Data as of:"$'\n'"$notes"$'\n\n'"Columns and method: README.md. Every weekly version is kept under snapshots/."
       # Mirror of data/ on Hugging Face (huggingface.co/datasets/WrittenInBitcoin/written-in-bitcoin-open-data).
       # Runs only when the repository has an HF_TOKEN secret (a write token for that dataset); unchanged files are skipped.
       - name: Mirror the data to Hugging Face
