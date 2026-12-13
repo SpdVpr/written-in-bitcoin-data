@@ -1,9 +1,9 @@
 {
   "license": "CC-BY-4.0",
   "files": [
-    {"name": "quantum-by-type.csv", "as_of_block": 978959, "as_of_date": "2026-12-06", "rows": 10, "sha256": "1ad56930e261070f65a53b647701dba62a9a53cf17fbd37c3aca26d8832df221", "source": "https://writteninbitcoin.com/datasets/quantum-by-type.csv"},
-    {"name": "quantum-by-year.csv", "as_of_block": 978959, "as_of_date": "2026-12-06", "rows": 18, "sha256": "d6f57e6ffac5d9a52ab75109c187645684760fcf8f6d0f20d439fc526e40d6c2", "source": "https://writteninbitcoin.com/datasets/quantum-by-year.csv"},
-    {"name": "written-by-year.csv", "as_of_block": 979241, "as_of_date": "2026-12-08", "rows": 18, "sha256": "89a29b8a00847305eb42d7550ac3f6701de6bb42bf9f4f0a1b50d262af712798", "source": "https://writteninbitcoin.com/datasets/written-by-year.csv"},
-    {"name": "puzzles.csv", "as_of_block": 979242, "as_of_date": "2026-12-08", "rows": 81, "sha256": "2733e8ee44a69e094c23c5147370ffeffeb6f6c70034f704d2d6de9a96e69f02", "source": "https://writteninbitcoin.com/datasets/puzzles.csv"}
+    {"name": "quantum-by-type.csv", "as_of_block": 979913, "as_of_date": "2026-12-13", "rows": 10, "sha256": "dd618a398ad882705c04666fae1be24db082faeb1788ce437db059b47c05f04f", "source": "https://writteninbitcoin.com/datasets/quantum-by-type.csv"},
+    {"name": "quantum-by-year.csv", "as_of_block": 979913, "as_of_date": "2026-12-13", "rows": 18, "sha256": "51fef10c2fba23aaf46a59223bdf09a209c6fb04c9e4ec64e0f34fb2abb3edac", "source": "https://writteninbitcoin.com/datasets/quantum-by-year.csv"},
+    {"name": "written-by-year.csv", "as_of_block": 979935, "as_of_date": "2026-12-13", "rows": 18, "sha256": "51d3d8644d18df44e1a9ce3fc72e291b1d7c84f25ea1431d09e9060bf2e67878", "source": "https://writteninbitcoin.com/datasets/written-by-year.csv"},
+    {"name": "puzzles.csv", "as_of_block": 979757, "as_of_date": "2026-12-12", "rows": 81, "sha256": "214c3d3a2e574e8d9a6b760ecfb4c1ef9071cef5a648a3beb927e955e5d1341f", "source": "https://writteninbitcoin.com/datasets/puzzles.csv"}
   ]
 }
